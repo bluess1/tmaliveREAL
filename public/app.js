@@ -54,7 +54,9 @@ function renderPost(post) {
     html += `<p class="post-text">${escapeHtml(post.text)}</p>`;
   }
   if (post.imageUrl) {
-    html += `<img class="post-image" src="${API_BASE_URL}${post.imageUrl}" alt="attached image" loading="lazy" />`;
+    // imageUrl is already a full URL (Vercel Blob serves images directly,
+    // not through the API), so it's used as-is -- no API_BASE_URL prefix.
+    html += `<img class="post-image" src="${post.imageUrl}" alt="attached image" loading="lazy" />`;
   }
 
   const alreadyReported = reportedIds.has(post.id);
@@ -73,7 +75,9 @@ function renderPost(post) {
 
 async function loadPosts({ before, append } = {}) {
   try {
-    const url = new URL(`${API_BASE_URL}/api/posts`);
+    // window.location.origin as base makes this work whether API_BASE_URL
+    // is empty (same-origin) or a full URL (separate backend host).
+    const url = new URL(`${API_BASE_URL}/api/posts`, window.location.origin);
     url.searchParams.set('limit', '20');
     if (before) url.searchParams.set('before', before);
 
